@@ -7,15 +7,15 @@ particular reviewer used an LLM.
 
 ## Run the ICLR comparison
 
-Install [Git LFS](https://git-lfs.com/) and Conda, then run these commands from
-the repository root. Git LFS retrieves the model parameters and both review
-datasets. The Conda environment pins platform-specific builds.
+The model parameters are included in the repository. The two review datasets
+are stored as gzip archives. After cloning, run these commands once from the
+repository root with Conda installed. The environment pins platform-specific
+builds.
 
 ```bash
-git lfs install --local
-git lfs pull
 conda env create -f env.yml
 conda activate MLE
+python -m gzip -d data/test/ICLR2023.parquet.gz data/test/ICLR2024.parquet.gz
 ```
 
 The 2023 and 2024 Parquet files already contain tokenized sentences. You can
