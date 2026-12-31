@@ -51,10 +51,8 @@ For raw text, install the tokenizer in the active environment:
 python -m spacy download en_core_web_lg
 ```
 
-Use [demo.ipynb](demo.ipynb) with the MLE environment. Set the input and
-output paths before running the preprocessing cells. The notebook's example
-writes back to the bundled 2023 file, so choose a separate output file to
-preserve the original.
+In [demo.ipynb](demo.ipynb), run the optional `prepare_reviews` function
+with your input path and a new output path. It refuses to overwrite files.
 
 - Start with one review per row in the `all_review_text` column.
 - Apply `Model.helper.tokenize_sent` to each review. Save the resulting list
