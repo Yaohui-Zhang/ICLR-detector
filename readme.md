@@ -1,16 +1,67 @@
-## Step 1
-create the environment using 
+# Estimating LLM use in ICLR peer reviews
+
+This repository implements distributional quantification for ICLR peer reviews.
+It estimates the fraction of review sentences modified by an LLM across a
+collection of reviews. An aggregate estimate cannot establish whether a
+particular reviewer used an LLM.
+
+## Run the ICLR comparison
+
+Install [Git LFS](https://git-lfs.com/) and Conda, then run these commands from
+the repository root. Git LFS retrieves the model parameters and both review
+datasets. The Conda environment pins platform-specific builds.
 
 ```bash
+git lfs install --local
+git lfs pull
 conda env create -f env.yml
+conda activate MLE
 ```
 
-## Step 2
-download the package for text tokenization
+The 2023 and 2024 Parquet files already contain tokenized sentences. You can
+run inference directly without downloading a spaCy model or rewriting the data.
+
+```python
+import numpy as np
+from Model.model import MLE
+
+np.random.seed(42)
+model = MLE()
+for year in (2023, 2024):
+    estimate, half_width = model.inference(f"data/test/ICLR{year}.parquet")
+    print(f"ICLR {year}: {estimate:.1f}% ± {half_width:.1f} percentage points")
+```
+
+## Interpret the output
+
+The estimator fits a mixture of human and AI word distributions by maximum
+likelihood. It resamples sentences 1,000 times and takes the 2.5th and 97.5th
+percentiles of the successful fits. The reported estimate is the midpoint of
+this interval.
+
+The built-in printout uses fractions for both `Prediction` and `CI`. The
+return values used above are the estimate as a percentage and the interval
+half-width in percentage points.
+
+## Prepare another collection of reviews
+
+For raw text, install the tokenizer in the active environment:
 
 ```bash
 python -m spacy download en_core_web_lg
 ```
 
-## Step 3
-check demo.ipynb to see how to tokenize the text and detect the usage of LLM
+Use [demo.ipynb](demo.ipynb) with the MLE environment. Set the input and
+output paths before running the preprocessing cells. The notebook's example
+writes back to the bundled 2023 file, so choose a separate output file to
+preserve the original.
+
+- Start with one review per row in the `all_review_text` column.
+- Apply `Model.helper.tokenize_sent` to each review. Save the resulting list
+  of sentences, each a list of tokens, in `inference_sentence`.
+- Save the table as Parquet and pass its path to `model.inference`.
+
+The estimator keeps sentences with more than 10 tokens and uses the distinct
+words in each sentence that appear in the model vocabulary. Check that the
+reference distributions in `Model/Parameters.parquet` fit your domain before
+interpreting results on a new corpus.
